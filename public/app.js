@@ -5,6 +5,9 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 // 익명 (2026-10-09) — 원장: "익명 정원장 블로그의 순위 열을 시트와 성과판에 만들어 줘." 5992 옆 칸, 계정 거르기에도.
 //   Supabase 에 rank_anon 이 아직 없으면 값이 undefined → 「–」로 보인다(노출 없음과 같은 모양)
 const 칸 = { '5991': 'rank_5991', '최적': 'rank_choijeok', '5992': 'rank_5992', '익명': 'rank_anon' };
+// 2026-12-15 — 대표님 「「익명」 칸을 새 블로그로」. rank_anon 은 새 익명(skyzzang5991) 순위다(옛 익명은 15위 안에 든 적이 없어 지난 값이 모두 비어 있다).
+//   옛 블로그(「익명 정원장」) 글은 「옛 익명」으로 갈라, 새 블로그 순위가 그 글 성과로 붙지 않게 한다
+const 계정가르기 = (p) => (p.account === '익명' && p.blog !== '새 익명' ? { ...p, account: '옛 익명' } : p);
 // 긴급은 실명 세 계정으로만 본다 — 익명 글엔 한의원 이름이 없어, 거기 떠도 환자가 서라벌을 찾지 못한다 (원장 기준 9/30 그대로)
 const 실명칸 = { '5991': 'rank_5991', '최적': 'rank_choijeok', '5992': 'rank_5992' };
 const 없음 = 999;  // 노출 없음은 가장 나쁜 순위로 비교한다
@@ -93,7 +96,7 @@ function 그리기() {
 }
 
 function 보여주기(posts, ranks, 메타) {
-  상태.줄들 = posts.filter((p) => 칸[p.account]).map((p) => 판정(p, ranks))
+  상태.줄들 = posts.filter((p) => 칸[p.account]).map((p) => 판정(계정가르기(p), ranks))
     .sort((a, b) => b.published_on.localeCompare(a.published_on));
   const 마지막 = ranks.map((r) => r.measured_on).sort().at(-1);
   $('meta').textContent = `${메타}${마지막 ? ` · 마지막 순위 ${짧은날(마지막)}` : ''}`;
